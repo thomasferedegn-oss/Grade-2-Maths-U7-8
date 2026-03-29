@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 2 Mathematics Quiz - Unit 7 & 8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background-color: #f3f4f6; }
+        .correct-choice { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; font-weight: bold; }
+        .wrong-choice { border-color: #ef4444 !important; background-color: #fef2f2 !important; color: #991b1b !important; }
+        .explanation { display: none; margin-top: 10px; padding: 15px; border-radius: 8px; font-size: 0.95rem; border-left: 4px solid #3b82f6; }
+        .option-btn { transition: all 0.2s; text-align: left; width: 100%; margin-bottom: 8px; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; background: white; cursor: pointer; position: relative; }
+        .option-btn:hover:not(:disabled) { border-color: #3b82f6; background-color: #eff6ff; }
+        .option-btn:disabled { cursor: default; opacity: 0.9; }
+        #progress-bar { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .fitb-input { width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 10px; outline: none; transition: border-color 0.2s; }
+        .fitb-input:focus { border-color: #3b82f6; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header & Progress -->
+    <div class="sticky top-0 bg-white shadow-md z-50 p-4 mb-6">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-xl font-bold text-blue-800">ሒሳብ 2ኛ ክፍል (ምዕራፍ 7 እና 8)</h1>
+            <div class="flex items-center gap-4 w-full md:w-auto">
+                <div class="text-right whitespace-nowrap">
+                    <p class="text-sm font-bold">ውጤት: <span id="live-score">0</span>/80</p>
+                    <p class="text-xs text-gray-500"><span id="answered-count">0</span> ተመልሰዋል</p>
+                </div>
+                <div class="flex-1 md:w-48 bg-gray-200 h-3 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-green-500 h-full w-0"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4">
+        
+        <!-- Registration -->
+        <div id="registration-form" class="bg-white p-6 rounded-xl shadow-sm mb-8 border-t-4 border-blue-600">
+            <h2 class="text-lg font-bold mb-4 border-b pb-2">የተማሪ መለያ (Student Identification)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-700">ሙሉ ስም (Full Name)</label>
+                    <input type="text" id="student-name" class="w-full p-3 border-2 border-gray-100 rounded-lg focus:border-blue-500 outline-none transition" placeholder="ስምዎን ያስገቡ...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-700">መለያ ቁጥር (ID Number)</label>
+                    <input type="text" id="student-id" class="w-full p-3 border-2 border-gray-100 rounded-lg focus:border-blue-500 outline-none transition" placeholder="መለያ ቁጥርዎን ያስገቡ...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-8">
+            <!-- Questions injected via JavaScript -->
+        </div>
+
+        <!-- Submit Section -->
+        <div class="mt-16 p-10 bg-white rounded-2xl shadow-xl text-center border-b-8 border-blue-800">
+            <h2 class="text-3xl font-black text-gray-800 mb-4">ተጠናቀቀ!</h2>
+            <p class="text-gray-600 mb-8 max-w-md mx-auto">ውጤትዎን ለባለሙያው ለመላክ እና ማጠቃለያውን ለማየት ከታች ያለውን ሰማያዊ ቁልፍ ይጫኑ።</p>
+            <button onclick="submitQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-full text-xl shadow-xl hover:shadow-2xl transform transition active:scale-95">
+                መረጃውን ላክ (Submit Results)
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="results-modal" class="fixed inset-0 bg-slate-900/80 hidden flex items-center justify-center p-4 z-[100] backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl transform transition-all">
+            <div id="modal-icon" class="text-7xl mb-6">🏆</div>
+            <h2 class="text-3xl font-black mb-2 text-gray-800" id="modal-title">እንኳን ደስ አለዎት!</h2>
+            <p class="text-lg text-gray-600 mb-6" id="modal-body"></p>
+            <div class="inline-block px-8 py-4 bg-blue-50 rounded-2xl mb-8">
+                <span class="text-sm text-blue-600 font-bold block uppercase tracking-widest">የመጨረሻ ውጤት</span>
+                <span class="text-5xl font-black text-blue-800" id="modal-score">0/80</span>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-gray-900 hover:bg-black text-white py-4 rounded-xl font-bold text-lg transition shadow-lg">ወደ ጥያቄዎቹ ተመለስ</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "መረጃን በሰንጠረዥ ማደራጀት መረጃውን በቀላሉ ለመረዳት ይረዳል።", a: "እውነት", type: "TF", exp: "ሰንጠረዥ መረጃዎችን በረድፍና በዓምድ ስለሚለይ በቀላሉ እንድንረዳቸው ያደርጋል።" },
+            { q: "ታሊ ማርክ (Tally mark) የመረጃዎችን ብዛት ለመቁጠር የምንጠቀምበት ዘዴ ነው።", a: "እውነት", type: "TF", exp: "ታሊ ማርክ መረጃዎችን በመስመር በመቁጠር ለመመዝገብ ይጠቅማል።" },
+            { q: "አንድ የመጠለል ምስል (2D) የጎኖቹ ብዛት እና የኮርነሮቹ ብዛት ሁልጊዜ እኩል አይደለም፡፡", a: "ሐሰት", type: "TF", exp: "በመጠለል ምስሎች (እንደ ትሪያንግል፣ ካሬ) የጎንና የኮርነር ብዛት እኩል ነው።" },
+            { q: "ትሪያንግል (ባለ ሦስት ጎን) ሦስት ኮርነሮች አሉት።", a: "እውነት", type: "TF", exp: "ትሪያንግል 3 ጎንና 3 ኮርነር (ማዕዘን) ያለው ምስል ነው።" },
+            { q: "ሲለንደር የመጠለል (2D) ምስል ነው፡፡", a: "ሐሰት", type: "TF", exp: "ሲሊንደር ቁመት፣ ወርድ እና ጥልቀት ስላለው ጠጣር (3D) ምስል ነው።" },
+            { q: "በታሊ ማርክ አምስተኛው መስመር የሚሰመረው በአራቱ መስመሮች ላይ ጋደም ተደርጎ ነው።", a: "እውነት", type: "TF", exp: "አምስት አምስት አድርጎ ለመቁጠር አምስተኛው መስመር አራቱን ያቋርጣል።" },
+            { q: "መረጃዎችን በባህሪያቸው መለየት ወይም መመደብ አይቻልም።", a: "ሐሰት", type: "TF", exp: "መረጃዎችን እንደ መጠናቸው፣ እንደ ቀለማቸውና እንደ አገልግሎታቸው መመደብ እንችላለን።" },
+            { q: "አራት እኩል ጎኖች ያሉት የመጠለል ምስል ካሬ ይባላል።", a: "እውነት", type: "TF", exp: "ካሬ አራቱም ጎኖቹ እኩል የሆኑለት ባለ አራት ጎን ምስል ነው።" },
+            { q: "ኳስ የጠጣር (3D) ምስል ምሳሌ ነው።", a: "እውነት", type: "TF", exp: "ኳስ በውስጡ አየር መያዝ የሚችል (ጥልቀት ያለው) ጠጣር ምስል ነው።" },
+            { q: "ክበብ (Circle) ስድስት ጎኖች አሉት።", a: "ሐሰት", type: "TF", exp: "ክበብ ምንም ጎን ወይም ኮርነር የሌለው ዝግ መስመር ነው።" },
+            { q: "ተመሳሳይ ምስሎችን በክብደታቸው ብቻ ማወዳደር ይቻላል።", a: "ሐሰት", type: "TF", exp: "ምስሎችን በመጠናቸው፣ በቀለማቸውና በቅርፃቸው ማወዳደር ይቻላል።" },
+            { q: "መረጃን የመሰብሰቢያ አንዱ መንገድ ጥያቄዎችን በማዘጋጀት ሰዎችን መጠየቅ ነው።", a: "እውነት", type: "TF", exp: "ጥያቄ መጠየቅ (Survey/Interview) ዋነኛው የመረጃ መሰብሰቢያ ዘዴ ነው።" },
+            { q: "ፔንታጎን (Pentagon) አምስት ኮርነሮች አሉት።", a: "እውነት", type: "TF", exp: "ፔንታጎን ማለት ባለ አምስት ጎንና ባለ አምስት ኮርነር ምስል ነው።" },
+            { q: "የጠጣር ምስሎች ቁመት፣ ወርድ እና ጥልቅነት (Depth) አላቸው።", a: "እውነት", type: "TF", exp: "የ 3D (ጠጣር) ምስሎች መለያ ባህሪያቸው ጥልቀት/ውፍረት ያላቸው መሆኑ ነው።" },
+            { q: "ወተት እና ውሃ ጠጣር ነገሮች ናቸው።", a: "ሐሰት", type: "TF", exp: "ወተትና ውሃ የሚፈሱ ስለሆኑ ፈሳሽ (Liquid) ናቸው።" },
+            { q: "ከሚከተሉት ውስጥ የመጠለል (2D) ምስል የሆነው የትኛው ነው?", a: "ካሬ", options: ["ኳስ", "ካሬ", "ሲሊንደር", "ሳጥን"], type: "MC", exp: "ካሬ ጠፍጣፋ ምስል ስለሆነ 2D ይባላል፤ የቀሩት 3D ናቸው።" },
+            { q: "አራት ጎን እና አራት ኮርነር ያለው ምስል የትኛው ነው?", a: "ሬክታንግል", options: ["ትሪያንግል", "ክበብ", "ሬክታንግል", "ፔንታጎን"], type: "MC", exp: "ሬክታንግል አራት ጎንና አራት ኮርነር አለው።" },
+            { q: "ስድስት ጎን ያለው ምስል ምን ይባላል?", a: "ሄክሳጎን", options: ["ሄክሳጎን", "ፔንታጎን", "ካሬ", "ትሪያንግል"], type: "MC", exp: "ሄክሳ (Hexa) ማለት ስድስት ማለት ሲሆን ሄክሳጎን ስድስት ጎን አለው።" },
+            { q: "|||| የሚለው የታሊ ማርክ ምልከት ቁጥሩ ስንት ነው?", a: "4", options: ["3", "5", "4", "6"], type: "MC", exp: "አራት ቀጥ ያሉ መስመሮች 4 ቁጥርን ይወክላሉ።" },
+            { q: "ከሚከተሉት ውስጥ ጠጣር (3D) ምስል የሆነው የትኛው ነው?", a: "ኮን (Cone)", options: ["ክበብ", "ትሪያንግል", "ኮን (Cone)", "ካሬ"], type: "MC", exp: "ኮን ጥልቀት ያለው (እንደ አይስክሬም መቀበያ) ጠጣር ምስል ነው።" },
+            { q: "መረጃዎችን በምን መመደብ እንችላለን?", a: "ሁሉም መልስ ናቸው", options: ["በመጠናቸው", "በዓይነታቸው", "በአገልግሎታቸው", "ሁሉም መልስ ናቸው"], type: "MC", exp: "መረጃዎችን በመጠን፣ በአይነትና በአገልግሎት መከፋፈል ይቻላል።" },
+            { q: "የታሊ ማርክ ምልከት '<s>||||</s> |' ለየትኛው ቁጥር ይወከላል?", a: "6", options: ["5", "6", "4", "7"], type: "MC", exp: "አምስት መስመር በአንድ ስብስብ እና አንድ ተጨማሪ ሲደመር 6 ይሆናል።" },
+            { q: "ከሚከተሉት ውስጥ ፈሳሽ የሆነው የትኛው ነው?", a: "ዘይት", options: ["ድንጋይ", "ዘይት", "ብርቱካን", "እርሳስ"], type: "MC", exp: "ዘይት የሚፈስ ባህሪ ስላለው ፈሳሽ ነው።" },
+            { q: "የትሪያንግል የጎን ብዛት ስንት ነው?", a: "3", options: ["4", "2", "3", "5"], type: "MC", exp: "ትሪያንግል (ባለ ሶስት ማዕዘን) 3 ጎኖች አሉት።" },
+            { q: "ከሚከተሉት ውስጥ ትልቁን ምስል ለመግለጽ የምንጠቀመው ምልክት የትኛው ነው?", a: ">", options: ["<", "=", ">", "+"], type: "MC", exp: "ይበልጣል (>) ምልክት ትልቁን ቁጥር ወይም ምስል ለመግለጽ ይጠቅማል።" },
+            { q: "መረጃን በሰንጠረዥ ማደራጀት ጥቅሙ ምንድን ነው?", a: "በቀላሉ ለማግኘት", options: ["መረጃውን ለማወሳሰብ", "በቀላሉ ለማግኘት", "መረጃውን ለመደበቅ", "መልስ የለም"], type: "MC", exp: "ሰንጠረዥ መረጃን በስርዓት ስለሚይዝ የምንፈልገውን በቀላሉ እንድናገኝ ይረዳል።" },
+            { q: "ባለ አምስት ጎን ምስል የትኛው ነው?", a: "ፔንታጎን", options: ["ሄክሳጎን", "ካሬ", "ፔንታጎን", "ትሪያንግል"], type: "MC", exp: "ፔንታጎን 5 ጎን ያለው ምስል ነው።" },
+            { q: "የትኛው ምስል ነው ጎን የሌለው?", a: "ክበብ", options: ["ክበብ", "ሬክታንግል", "ፔንታጎን", "ሄክሳጎን"], type: "MC", exp: "ክበብ ክብ ስለሆነ ቀጥ ያሉ ጎኖች የሉትም።" },
+            { q: " '<s>||||</s> <s>||||</s>' የሚለው ታሊ ማርክ የሚያሳየው ቁጥር ስንት ነው?", a: "10", options: ["5", "10", "8", "12"], type: "MC", exp: "ሁለት የአምስት ስብስቦች 5 + 5 = 10 ይሆናሉ።" },
+            { q: "ከሚከተሉት ውስጥ የቤት እንስሳ የሆነው የትኛው ነው?", a: "በግ", options: ["አንበሳ", "ነብር", "በግ", "ቀበሮ"], type: "MC", exp: "በግ በቤት ውስጥ የምናረባው እንስሳ ነው።" },
+            { q: "የጠመኔ ሳጥን ምን ዓይነት ቅርጽ አለው?", a: "ጠጣር (ኩቦይድ)", options: ["ክበብ", "ጠጣር (ኩቦይድ)", "ትሪያንግል", "ፔንታጎን"], type: "MC", exp: "ሳጥን ጥልቀት ስላለው ጠጣር (ኩቦይድ) ቅርፅ አለው።" },
+            { q: "የትኛው ምልከት ነው 'ያነሰ' (Less than) የሚለውን የሚገልጸው?", a: "<", options: [">", "<", "=", "+"], type: "MC", exp: "ያንሳል (<) ምልክት የቀኝኛው እንደሚበልጥ ያሳያል።" },
+            { q: "አንድ ምስል 6 ኮርነሮች ካሉት ጎኖቹ ስንት ናቸው?", a: "6", options: ["4", "5", "6", "3"], type: "MC", exp: "በመጠለል ምስል የጎንና የኮርነር ብዛት እኩል ስለሆነ 6 ይሆናል።" },
+            { q: "ከሚከተሉት ውስጥ የትምህርት መሣሪያ የሆነው የትኛው ነው?", a: "ደብተር", options: ["መርፌ", "መዶሻ", "ደብተር", "ሲሚንቶ"], type: "MC", exp: "ደብተር ለመማር ማስተማር የምንጠቀምበት መሣሪያ ነው።" },
+            { q: "የመኪና ጎማ (Tire) ምን ዓይነት ቅርጽ አለው?", a: "ክበብ", options: ["ሬክታንግል", "ትሪያንግል", "ክበብ", "ካሬ"], type: "MC", exp: "የመኪና ጎማ ክብ ስለሆነ የክበብ ቅርፅ አለው።" },
+            { q: "3 < 5 ማለት ምን ማለት ነው?", a: "3 ከ 5 ያንሳል", options: ["3 ከ 5 ይበልጣል", "3 እና 5 እኩል ናቸው", "3 ከ 5 ያንሳል", "መልስ የለም"], type: "MC", exp: "ምልክቱ አቅጣጫው ወደ 3 ስለሆነ 3 ከ 5 ያንሳል ማለት ነው።" },
+            { q: "ከሚከተሉት ውስጥ የዱር እንስሳ የሆነው የትኛው ነው?", a: "ዝሆን", options: ["ላም", "አህያ", "ዝሆን", "ውሻ"], type: "MC", exp: "ዝሆን በጫካ ውስጥ የሚኖር የዱር እንስሳ ነው።" },
+            { q: " '<s>||||</s> |||' የሚለው የታሊ ማርክ ብዛት ስንት ነው?", a: "8", options: ["8", "7", "9", "6"], type: "MC", exp: "አንድ የ 5 ስብስብ እና 3 መስመሮች 8 ይሆናሉ።" },
+            { q: "አራት ጎን ያለውና ተቃራኒ ጎኖቹ ብቻ እኩል የሆኑት ምስል፡", a: "ሬክታንግል", options: ["ካሬ", "ሬክታንግል", "ትሪያንግል", "ክበብ"], type: "MC", exp: "ሬክታንግል ፊት ለፊት ያሉት ጎኖቹ ብቻ እኩል ናቸው።" },
+            { q: "መረጃን በምን ሰብስበን ማቅረብ እንችላለን?", a: "ሁሉም መልስ ናቸው", options: ["በምስል", "በታሊ ማርክ", "በሰንጠረዥ", "ሁሉም መልስ ናቸው"], type: "MC", exp: "መረጃን በስዕል፣ በታሊና በሰንጠረዥ ማቅረብ ይቻላል።" },
+            { q: "ሦስት ጎኖች ያሉት ምስል የትኛው ነው?", a: "ትሪያንግል", options: ["ካሬ", "ሬክታንግል", "ትሪያንግል", "ፔንታጎን"], type: "MC", exp: "ትሪያንግል 3 ጎኖች አሉት።" },
+            { q: "አራት እኩል የሆኑ ጎኖች ያሉት ምስል የትኛው ነው?", a: "ካሬ", options: ["ካሬ", "ትሪያንግል", "ሄክሳጎን", "ክበብ"], type: "MC", exp: "ካሬ አራቱም ጎኖቹ እኩል ናቸው።" },
+            { q: "አምስት ኮርነሮች ያሉት ምስል ማን ይባላል?", a: "ፔንታጎን", options: ["ሄክሳጎን", "ፔንታጎን", "ሬክታንግል", "ትሪያንግል"], type: "MC", exp: "ፔንታጎን 5 ማዕዘን/ኮርነር አለው።" },
+            { q: "ስድስት ጎኖች ያሉት ምስል የትኛው ነው?", a: "ሄክሳጎን", options: ["ፔንታጎን", "ትሪያንግል", "ሄክሳጎን", "ካሬ"], type: "MC", exp: "ሄክሳጎን 6 ጎኖች አሉት።" },
+            { q: "ምንም ዓይነት ጎን እና ኮርነር የሌለው ምስል የትኛው ነው?", a: "ክበብ", options: ["ካሬ", "ክበብ", "ሬክታንግል", "ሄክሳጎን"], type: "MC", exp: "ክበብ ዜሮ ጎንና ዜሮ ኮርነር አለው።" },
+            { q: "አራት ጎኖች ያሉት እና ተቃራኒ ጎኖቹ ብቻ እኩል የሆኑት ምስል የትኛው ነው?", a: "ሬክታንግል", options: ["ሬክታንግል", "ትሪያንግል", "ካሬ", "ክበብ"], type: "MC", exp: "ሬክታንግል ተቃራኒ ጎኖቹ ብቻ እኩል ናቸው።" },
+            { q: "ቁመት፣ ወርድ እና ጥልቅነት (Depth) ያለው ምስል ምን ይባላል?", a: "ጠጣር ምስል", options: ["የመጠለል ምስል", "ጠጣር ምስል", "ቀጭን ምስል", "መስመር"], type: "MC", exp: "ጥልቀት ያለው ምስል ጠጣር (3D) ይባላል።" },
+            { q: "ቁመት እና ወርድ ብቻ ያለው (ጠፍጣፋ) ምስል ምን ይባላል?", a: "የመጠለል ምስል", options: ["የመጠለል ምስል", "ጠጣር ምስል", "ኳስ", "ሲሊንደር"], type: "MC", exp: "ጠፍጣፋ ምስል (ጥልቀት የሌለው) የመጠለል ምስል ይባላል።" },
+            { q: "ሁለት ጎኖች የሚገናኙበት ነጥብ ምን ተብሎ ይጠራል?", a: "ኮርነር (ማዕዘን)", options: ["መስመር", "ኮርነር (ማዕዘን)", "ወርድ", "ቁመት"], type: "MC", exp: "ሁለት ጎኖች የሚገናኙበት ጥግ ኮርነር ይባላል።" },
+            { q: "አንድን ቅርጽ የሚሠሩት መስመሮች ምን ይባላሉ?", a: "ጎን", options: ["ጎን", "ነጥብ", "ኮርነር", "ክበብ"], type: "MC", exp: "ምስሉን የሚሰሩት ቀጥ ያሉ መስመሮች ጎን ይባላሉ።" },
+            { q: "መረጃን በምልክት ለመቁጠር የምንጠቀምበት ዘዴ የትኛው ነው?", a: "ታሊ ማርክ", options: ["ሰንጠረዥ", "ታሊ ማርክ", "ስዕል", "ካርታ"], type: "MC", exp: "ታሊ ማርክ በምልክት ለመቁጠር የሚረዳ ዘዴ ነው።" },
+            { q: "መረጃን በረድፍና በዓምድ አደራጅቶ የሚይዝ ዘዴ የትኛው ነው?", a: "ሰንጠረዥ", options: ["ታሊ ማርክ", "ሰንጠረዥ", "ዝርዝር", "ስዕል"], type: "MC", exp: "ሰንጠረዥ መረጃን በረድፍና በዓምድ ያስቀምጣል።" },
+            { q: "ከሚከተሉት ውስጥ ፈሳሽ መረጃዎች (Liquid data) የሚባሉት የትኞቹ ናቸው?", a: "ውሃ፣ ወተት እና ዘይት", options: ["ድንጋይ እና ብረት", "ውሃ፣ ወተት እና ዘይት", "እንጨት እና ብርጭቆ", "እርሳስ እና ደብተር"], type: "MC", exp: "እነዚህ ሶስቱም የሚፈሱ ፈሳሽ ነገሮች ናቸው።" },
+            { q: "ከሚከተሉት ውስጥ ጠጣር ነገሮች (Solid data) የሚባሉት የትኞቹ ናቸው?", a: "ድንጋይ፣ እንጨት እና ብረት", options: ["ውሃ እና ወተት", "ዘይት እና ጭማቂ", "ድንጋይ፣ እንጨት እና ብረት", "ነዳጅ"], type: "MC", exp: "እነዚህ ነገሮች ጥንካሬ ያላቸውና የማይፈሱ ጠጣሮች ናቸው።" },
+            { q: "ከሚከተሉት ውስጥ የቤት እንስሳት ምድብ ውስጥ የሚገቡት የትኞቹ ናቸው?", a: "ላም፣ በግ እና ፍየል", options: ["አንበሳ እና ነብር", "ላም፣ በግ እና ፍየል", "ዝሆን እና ቀበሮ", "ጅብ እና ግመል"], type: "MC", exp: "ላም፣ በግና ፍየል በቤት ውስጥ የሚረቡ ናቸው።" },
+            { q: "ከሚከተሉት ውስጥ የዱር እንስሳት ምድብ ውስጥ የሚገቡት የትኞቹ ናቸው?", a: "አንበሳ፣ ነብር እና ቀበሮ", options: ["ድመት እና ውሻ", "ዶሮ እና በግ", "አንበሳ፣ ነብር እና ቀበሮ", "ላም እና አህያ"], type: "MC", exp: "እነዚህ እንስሳት በዱር (ጫካ) ውስጥ ይኖራሉ።" },
+            { q: "እርሳስ፣ ደብተር እና መጽሐፍ በምን ይመደባሉ?", a: "የትምህርት መሣሪያ", options: ["የጤና መሣሪያ", "የትምህርት መሣሪያ", "የግንባታ መሣሪያ", "የቤት ቁሳቁስ"], type: "MC", exp: "እነዚህ ሁሉ ለመማሪያነት የሚያገለግሉ ቁሳቁሶች ናቸው።" },
+            { q: "መርፌ እና ስቴቶስኮፕ በየትኛው ምድብ ይጠቃለላሉ?", a: "የጤና መሣሪያ", options: ["የትምህርት መሣሪያ", "የጤና መሣሪያ", "የግንባታ መሣሪያ", "የግብርና መሣሪያ"], type: "MC", exp: "መርፌና ስቴቶስኮፕ ለህክምና (ለጤና) አገልግሎት ይውላሉ።" },
+            { q: "ሲሚንቶ፣ አሸዋ እና መዶሻ በምን ይመደባሉ?", a: "የግንባታ መሣሪያ", options: ["የትምህርት መሣሪያ", "የግንባታ መሣሪያ", "የጤና መሣሪያ", "የምግብ ዓይነት"], type: "MC", exp: "እነዚህ ቤቶችን ለመስራት (ለግንባታ) የሚያገለግሉ ናቸው።" },
+            { q: "መረጃን ጥያቄ በመጠየቅ ወይም በመመልከት ማግኘት ምን ይባላል?", a: "መረጃ መሰብሰብ", options: ["መረጃ መሰብሰብ", "መረጃ መደበቅ", "መረጃ ማጥፋት", "መልስ የለም"], type: "MC", exp: "መረጃን ከተለያዩ ምንጮች ማግኘት መሰብሰብ ይባላል።" },
+            { q: "መረጃዎችን በዓይነታቸው፣ በመጠናቸው እና በባህሪያቸው መለየት _________ ይባላል።", a: "መመደብ", type: "FITB", exp: "መመደብ ማለት መረጃዎችን በቡድን በቡድን መለየት ነው።" },
+            { q: "አምስት መስመሮችን በታሊ ማርክ ለመግለጽ _________ ምልክት እንጠቀማለን።", a: "<s>||||</s>", type: "FITB", exp: "አምስት ቁጥር በታሊ ማርክ በአራቱ ላይ ጋደም ያለ መስመር ተደርጎ ይገለጻል።" },
+            { q: "በጂኦሜትሪ ሁለት ጎኖች የሚገናኙበት ቦታ _________ ይባላል፡፡", a: "ኮርነር", type: "FITB", exp: "ጎኖች የሚገናኙበት ጥግ ማዕዘን ወይም ኮርነር ይባላል።" },
+            { q: "ስድስት ጎን ያለው ምስል _________ ይባላል።", a: "ሄክሳጎን", type: "FITB", exp: "ሄክሳጎን ባለ ስድስት ጎን ምስል ነው።" },
+            { q: "ኳስ፣ የጠመኔ ሳጥን እና ጣሳ የ_________ ምስሎች ምሳሌ ናቸው፡፡", a: "ጠጣር", type: "FITB", exp: "እነዚህ ነገሮች ጥልቀት ስላላቸው ጠጣር (3D) ናቸው።" },
+            { q: "ሦስት ጎን ያለው ምስል _________ ኮርነሮች አሉት።", a: "3", type: "FITB", exp: "የጎንና የኮርነር ብዛት እኩል ስለሆነ ትሪያንግል 3 ኮርነር አለው።" },
+            { q: "መረጃን በረድፍ እና በዓምድ አደራጅቶ የሚይዝ ሳጥን _________ ይባላል።", a: "ሰንጠረዥ", type: "FITB", exp: "ሰንጠረዥ መረጃን በሳጥን ውስጥ በስርዓት ይይዛል።" },
+            { q: "7 ቁጥርን በታሊ ማርክ ለመግለጽ _________ መስመሮች ያስፈልጋሉ።", a: "<s>||||</s> ||", type: "FITB", exp: "አንድ የአምስት ስብስብና ሁለት ተጨማሪ መስመሮች 7 ይሆናሉ።" },
+            { q: "ካሬ _________ እኩል ጎኖች አሉት፡፡", a: "4", type: "FITB", exp: "ካሬ 4 እኩል የሆኑ ጎኖች ያሉት ምስል ነው።" },
+            { q: " 'ከ... ይበልጣል' የሚለውን ለመግለጽ የምንጠቀመው ምልክት _________ ነው፡፡", a: ">", type: "FITB", exp: "ይበልጣል (>) ምልክት ትልቁን ያሳያል።" },
+            { q: "የላም ወተት በባህሪው _________ ነው።", a: "ፈሳሽ", type: "FITB", exp: "ወተት የሚፈስ ስለሆነ ፈሳሽ ነው።" },
+            { q: "መጠለል ምስሎች _________ የላቸውም (ጥልቀት/ውፍረት)፡፡", a: "ጥልቅነት", type: "FITB", exp: "2D ምስሎች ጠፍጣፋ ስለሆኑ ውፍረት ወይም ጥልቀት የላቸውም።" },
+            { q: "አራት ጎን ያለው ነገር ግን ጎኖቹ እኩል ያልሆኑት ምስል _________ ሊሆን ይችላል፡፡", a: "ሬክታንግል", type: "FITB", exp: "ሬክታንግል ተቃራኒ ጎኖቹ ብቻ ናቸው እኩል የሚሆኑት።" },
+            { q: "ፔንታጎን _________ ጎኖች አሉት።", a: "5", type: "FITB", exp: "ፔንታ ማለት 5 ማለት ስለሆነ ፔንታጎን 5 ጎን አለው።" },
+            { q: "መረጃን በማደራጀት _________ ጊዜያችንን መቆጠብ እንችላለን።", a: "በቀላሉ", type: "FITB", exp: "መረጃን ማደራጀት ነገሮችን በቀላሉ እንድናገኝ ይረዳል።" },
+            { q: "9 ቁጥርን በታሊ ማርክ ሲገለጽ _________ ነው።", a: "<s>||||</s> ||||", type: "FITB", exp: "አንድ የ 5 ስብስብና 4 መስመሮች 9 ይሆናሉ።" },
+            { q: "አንድን ምስል ከሌላው ምስል ጋር በ_________ ማወዳደር እንችላለን።", a: "በመጠኑ", type: "FITB", exp: "ምስሎችን በትልቅነታቸው ወይም በትንሽነታቸው (በመጠናቸው) ማወዳደር ይቻላል።" },
+            { q: "ቅርጾች በሁለት ዋና ዋና ክፍሎች ይከፈላሉ፤ እነሱም መጠለል እና _________ ናቸው።", a: "ጠጣር", type: "FITB", exp: "ቅርጾች 2D (መጠለል) እና 3D (ጠጣር) ተብለው ይከፈላሉ።" },
+            { q: "የክበብ የጎን ብዛት _________ ነው፡፡", a: "0", type: "FITB", exp: "ክበብ ምንም ቀጥ ያለ መስመር ወይም ጎን የለውም።" },
+            { q: "10 ቁጥርን በታሊ ማርክ ለመግለጽ _________ ስብስቦች (ባለ አምስት) ያስፈልጋሉ፡፡", a: "2", type: "FITB", exp: "አምስት አምስት ያላቸው 2 ስብስቦች 10 ይሆናሉ።" }
+        ];
+
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = ""; // Clear existing
+            quizData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent relative transition-all duration-300";
+                card.id = `q-card-${index}`;
+
+                let html = `<div class="flex items-start gap-4">
+                                <span class="bg-blue-100 text-blue-700 font-black px-3 py-1 rounded-lg text-sm">${index + 1}</span>
+                                <p class="font-bold text-lg text-gray-800 leading-tight">${item.q}</p>
+                            </div>
+                            <div class="mt-6 ml-10 space-y-3">`;
+
+                if (item.type === "TF") {
+                    html += `
+                        <button onclick="checkAnswer(${index}, 'እውነት')" class="option-btn" id="btn-${index}-እውነት">እውነት (True)</button>
+                        <button onclick="checkAnswer(${index}, 'ሐሰት')" class="option-btn" id="btn-${index}-ሐሰት">ሐሰት (False)</button>
+                    `;
+                } else if (item.type === "MC") {
+                    item.options.forEach(opt => {
+                        html += `<button onclick="checkAnswer(${index}, '${opt}')" class="option-btn" id="btn-${index}-${opt}">${opt}</button>`;
+                    });
+                } else if (item.type === "FITB") {
+                    html += `
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <input type="text" id="input-${index}" class="fitb-input" placeholder="መልስዎን እዚህ ይጻፉ...">
+                            <button onclick="checkFITB(${index})" id="btn-fitb-${index}" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold transition">መልሱን አረጋግጥ</button>
+                        </div>
+                    `;
+                }
+
+                html += `</div>
+                         <div id="exp-${index}" class="explanation bg-blue-50 text-blue-900 mt-6 ml-10">
+                            <div class="flex gap-2 items-center mb-1">
+                                <span class="text-lg">💡</span>
+                                <span class="font-black uppercase tracking-wide text-xs">ማብራሪያ</span>
+                            </div>
+                            ${item.exp}
+                         </div>`;
+
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswer(index, selected) {
+            const item = quizData[index];
+            const buttons = document.querySelectorAll(`#q-card-${index} .option-btn`);
+            const expDiv = document.getElementById(`exp-${index}`);
+            const card = document.getElementById(`q-card-${index}`);
+
+            if (buttons[0].disabled) return; // Prevent double click
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selected === item.a) {
+                score++;
+                document.getElementById(`btn-${index}-${selected}`).classList.add('correct-choice');
+                card.classList.add('border-green-500', 'bg-green-50/30');
+            } else {
+                document.getElementById(`btn-${index}-${selected}`).classList.add('wrong-choice');
+                const correctBtn = document.getElementById(`btn-${index}-${item.a}`);
+                if (correctBtn) correctBtn.classList.add('correct-choice');
+                card.classList.add('border-red-500', 'bg-red-50/30');
+            }
+
+            expDiv.style.display = "block";
+            updateProgress();
+        }
+
+        function checkFITB(index) {
+            const item = quizData[index];
+            const input = document.getElementById(`input-${index}`);
+            const btn = document.getElementById(`btn-fitb-${index}`);
+            const expDiv = document.getElementById(`exp-${index}`);
+            const card = document.getElementById(`q-card-${index}`);
+
+            const val = input.value.trim();
+            if (!val) return;
+
+            input.disabled = true;
+            btn.disabled = true;
+
+            // Basic semantic comparison
+            const isCorrect = (val === item.a || val.includes(item.a) || item.a.includes(val));
+
+            if (isCorrect) {
+                score++;
+                input.classList.add('correct-choice');
+                card.classList.add('border-green-500', 'bg-green-50/30');
+            } else {
+                input.classList.add('wrong-choice');
+                input.value = `${val} ➔ ትክክለኛ መልስ: ${item.a}`;
+                card.classList.add('border-red-500', 'bg-red-50/30');
+            }
+
+            expDiv.style.display = "block";
+            updateProgress();
+        }
+
+        function updateProgress() {
+            answeredCount++;
+            document.getElementById('live-score').innerText = score;
+            document.getElementById('answered-count').innerText = answeredCount;
+            const percent = (answeredCount / 80) * 100;
+            document.getElementById('progress-bar').style.width = percent + "%";
+        }
+
+        function submitQuiz() {
+            const name = document.getElementById('student-name').value.trim() || "ያልታወቀ ተማሪ";
+            const idNum = document.getElementById('student-id').value.trim() || "የሌለው";
+            
+            const modal = document.getElementById('results-modal');
+            const body = document.getElementById('modal-body');
+            const scoreDisplay = document.getElementById('modal-score');
+
+            modal.classList.remove('hidden');
+            scoreDisplay.innerText = `${score}/80`;
+            body.innerHTML = `ተማሪ <strong>${name}</strong> (ID: ${idNum}) <br> ፈተናውን በተሳካ ሁኔታ አጠናቀዋል። ውጤትዎን ለባለሙያው ለመላክ ኢሜይል ይከፈታል።`;
+
+            const subject = encodeURIComponent(`ሒሳብ ፈተና ውጤት: ${name}`);
+            const emailBody = encodeURIComponent(`የተማሪ ስም: ${name}\nመለያ ቁጥር: ${idNum}\nጠቅላላ ውጤት: ${score}/80\nመቶኛ: ${(score/80*100).toFixed(2)}%\n\nማስታወሻ: ይህ ውጤት በራስ-ሰር የተላከ ነው።`);
+            const mailtoLink = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${emailBody}`;
+            
+            setTimeout(() => {
+                window.location.href = mailtoLink;
+            }, 1500);
+        }
+
+        function closeModal() {
+            document.getElementById('results-modal').classList.add('hidden');
+        }
+
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
